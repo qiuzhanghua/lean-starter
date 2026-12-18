@@ -1,0 +1,16 @@
+name = "lean-starter"
+defaultTargets = ["PreCheck", "Learn"]
+
+[[require]]
+name = "mathlib"
+path = "../mathlib4"
+
+[[require]]
+name = "cslib"
+path = "../cslib"
+
+[[lean_lib]]
+name = "PreCheck"
+
+[[lean_lib]]
+name = "Learn"

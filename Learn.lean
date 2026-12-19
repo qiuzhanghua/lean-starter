@@ -182,4 +182,50 @@ def G : Nat → Nat × Nat × Nat := fun n ↦ (n, n + 1, n+2)
 #check fun (α β γ : Type)(g: β → γ)(f: α → β)(x : α) ↦ g (f x)
 
 
+def fractorial(n : Nat) : Nat :=
+  if n = 0 then 1
+  else n * fractorial (n - 1)
+
+#eval fractorial 5
+
+#check fractorial
+
+
+def add(n : Nat)(m : Nat) : Nat := n + m
+def times(n m : Nat) : Nat := n * m
+
+#check add  -- Nat → Nat → Nat
+#check times -- Nat → Nat → Nat
+-- info: Learn.lean:197:0: add (n m : ℕ) : ℕ
+-- info: Learn.lean:198:0: times (n m : ℕ) : ℕ
+
+#check add 1 -- Nat → Nat
+
+def length_of_list(l : List Nat) : Nat := l.length
+#check length_of_list
+-- info: Learn.lean:205:0: length_of_list (l : List ℕ) : ℕ
+
+
+def sub(n : ℤ)(m : ℤ) : ℤ := n - m
+-- ℤ → ℤ → ℤ
+
+#eval sub 1 2
+
+
+def sum_of_power(power: Nat → Nat)(n : Nat)(m : Nat) : Nat :=
+  power n + power m
 end
+-- (Nat → Nat) → Nat → Nat → Nat
+
+#check sum_of_power
+-- info: Learn.lean:220:0: sum_of_power (power : ℕ → ℕ) (n m : ℕ) : ℕ
+
+def apply_twice(f: Nat → Nat)(n : Nat) : Nat := f (f n)
+#check apply_twice
+-- info: Learn.lean:225:0: apply_twice (f : ℕ → ℕ) (n : ℕ) : ℕ
+
+#eval apply_twice (λ x ↦ x + 10) 5
+
+def compose(f: Nat → Nat)(g: Nat → Nat)(n : Nat) : Nat := f (g n)
+#check compose
+-- info: Learn.lean:231:0: compose (f g : ℕ → ℕ) (n : ℕ) : ℕ

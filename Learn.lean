@@ -284,3 +284,14 @@ decreasing_by
 #eval gcdNat 12 18   -- 6
 #eval gcdNat 18 12   -- 6
 #eval gcdNat 17 5    -- 1
+
+-- tail recursive definition
+
+def factorial (n : Nat) : Nat :=
+  let rec aux (n acc : Nat) : Nat :=
+    match n with
+    | 0 => acc
+    | Nat.succ k => aux k (acc * (k + 1))
+  aux n 1
+
+#eval factorial 5  -- 120

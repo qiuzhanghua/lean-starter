@@ -260,3 +260,27 @@ def fab (n: Nat): Nat :=
   | k + 2 => fab (k) + fab (k + 1)
 
 #eval fab 10
+
+
+-- recursive definition
+
+def sum(n : Nat) (m: Nat) : Nat :=
+  match n with
+  | 0 => m
+  | Nat.succ k => sum k (m + 1)
+-- k + 1 => sum k (m + 1)
+
+#eval sum 5 10
+
+
+def gcdNat (a b : Nat) : Nat :=
+  match a with
+  | 0 => b
+  | n + 1 => gcdNat (b % (n + 1)) (n + 1)
+termination_by a
+decreasing_by
+  exact Nat.mod_lt b (Nat.succ_pos n)
+
+#eval gcdNat 12 18   -- 6
+#eval gcdNat 18 12   -- 6
+#eval gcdNat 17 5    -- 1

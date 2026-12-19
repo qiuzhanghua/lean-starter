@@ -243,3 +243,20 @@ def sign(x: Int) :=
 #eval sign (-5)
 #eval sign 0
 #eval sign 5
+
+-- pattern match
+
+def fact(n : Nat) : Nat :=
+  match n with
+  | 0 => 1
+  | Nat.succ m => n * fact m
+
+#eval fact 6
+
+def fab (n: Nat): Nat :=
+  match n with
+  | 0 => 0
+  | 1 => 1
+  | k + 2 => fab (k) + fab (k + 1)
+
+#eval fab 10

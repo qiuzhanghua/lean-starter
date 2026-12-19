@@ -229,3 +229,17 @@ def apply_twice(f: Nat → Nat)(n : Nat) : Nat := f (f n)
 def compose(f: Nat → Nat)(g: Nat → Nat)(n : Nat) : Nat := f (g n)
 #check compose
 -- info: Learn.lean:231:0: compose (f g : ℕ → ℕ) (n : ℕ) : ℕ
+
+
+def abs''(n : ℤ) : ℤ :=
+  if n < 0 then -n else n
+#eval abs'' (-5)
+
+def sign(x: Int) :=
+  if x < 0 then -1
+  else if x = 0 then 0
+  else 1
+
+#eval sign (-5)
+#eval sign 0
+#eval sign 5

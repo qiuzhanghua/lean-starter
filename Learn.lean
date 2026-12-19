@@ -295,3 +295,15 @@ def factorial (n : Nat) : Nat :=
   aux n 1
 
 #eval factorial 5  -- 120
+
+
+namespace Foo
+  def bar (n : Nat) : Nat :=
+    match n with
+    | 0 => 0
+    | Nat.succ k => bar k + 1
+
+  #eval bar 5  -- 5
+end Foo
+
+#eval Foo.bar 10  -- 10

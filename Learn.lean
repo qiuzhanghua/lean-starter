@@ -91,3 +91,95 @@ example : accDA.run (Cslib.ωSequence.const 1) 10 = 10 := by
 
 /-- 练习：把状态改成「累加和的奇偶性」，看看能不能证出类似的结论。 -/
 example (n : ℕ) : 0 + n = n := Nat.zero_add n
+
+example : (fun n : ℕ ↦ n + 1) 4 = 5 := rfl
+
+example : (fun _ : ℤ ↦ 1) 0  = 1 := rfl
+
+example : (fun x : ℤ ↦ (fun _ : ℤ ↦ x)) 1 0 = 1 := rfl
+
+/-- 把上面那个「取第一个参数」的匿名函数起个名字 `K`：
+`K` 是两个整数参数上的常量函数，永远返回第一个参数。 -/
+def K : ℤ → ℤ → ℤ := (fun x : ℤ ↦ (fun _ : ℤ ↦ x))
+
+-- `K 1` 是一个函数（预期返回 `1` 的常量函数），作用在 `0` 上就得到 `1`。
+-- `rfl` 足够：β 规约把 `(K 1) 0` 直接算成 `1`。
+#check @K
+example : (K 1) 0 = 1 := rfl
+
+example : K 8 (-1) = 8 := rfl
+
+#check (@K 9)
+
+def K' : ℤ → ℤ → ℤ := fun x y : ℤ ↦ x + y
+
+#check @K'
+
+example : (K' 2) 3 = 5 := rfl
+
+/-! ## 四、不透明常量与隐式参数推断 -/
+
+-- `opaque`：只公开类型，不公开定义体。内核知道它是 `ℤ`，但无法展开它，
+-- 所以任何关于 `a`、`b`、`f`、`g` 的等式都不可能靠 `rfl` 算出来。
+opaque a : ℤ
+opaque b : ℤ
+opaque f : ℤ → ℤ
+opaque g : ℤ → ℤ → ℤ
+
+-- 显式写参数类型：`x : ℤ`
+#check fun x : ℤ ↦ g (f (g a x)) (g x b)
+-- 省略参数类型：Lean 从 `g a x` 里 `a : ℤ` 与 `g : ℤ → ℤ → ℤ` 推断出 `x : ℤ`
+#check fun x ↦ g (f (g a x)) (g x b)
+
+
+#print Nat
+
+
+theorem one_add_one:
+  (1 : Nat) + 1 = 2 := by
+    rfl
+
+#print axioms one_add_one
+
+
+def m: Nat := 1
+#check m
+
+
+#check Nat → Nat
+#check Nat × Nat
+
+#check Nat → Nat → Nat
+#check Nat → Nat × Nat
+#check Nat × Nat → Nat
+
+#check Nat.succ
+#check (1,2)
+#check Nat.add
+
+#check Nat
+#check Nat → Nat
+#check Type
+#check Type 1
+#check Type -> Type
+#check Type 2 -> Type 5
+
+
+#check List
+#check Prod
+
+def F.{u} : Type u → Type u := fun α ↦ α × α
+#check F
+
+example : F Nat = (Nat × Nat) := rfl
+
+def G : Nat → Nat × Nat × Nat := fun n ↦ (n, n + 1, n+2)
+#eval G 5
+
+
+#check λ x : Nat ↦ x + 1
+
+#check fun (α β γ : Type)(g: β → γ)(f: α → β)(x : α) ↦ g (f x)
+
+
+end

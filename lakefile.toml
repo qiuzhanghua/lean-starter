@@ -1,5 +1,5 @@
 name = "lean-starter"
-defaultTargets = ["PreCheck", "Learn"]
+defaultTargets = ["PreCheck", "Learn", "Isosceles"]
 
 [[require]]
 name = "mathlib"
@@ -14,3 +14,6 @@ name = "PreCheck"
 
 [[lean_lib]]
 name = "Learn"
+
+[[lean_lib]]
+name = "Isosceles"

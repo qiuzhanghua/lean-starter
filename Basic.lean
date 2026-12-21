@@ -70,4 +70,7 @@ example : (a + b) * (a - b) = a ^ 2 - b ^ 2 :=
     -- b * a = a * b，于是 (a*a + a*b) - a*b 消掉
     _ = a * a - b * b := by rw [mul_comm b a, add_sub_cancel_right]
     _ = a ^ 2 - b ^ 2 := by rw [sq, sq]
+
+example : (a + b) * (a - b) = a ^ 2 - b ^ 2 := by ring
+
 end

@@ -121,4 +121,70 @@ example (hyp : c = d * a + b) (hyp' : b = a * d) : c = 2 * a * d := by
 example (hyp : c = d * a + b) (hyp' : b = a * d) : c = 2 * a * d := by
   rw [hyp, hyp']
   ring_nf -- 目标变成 d * a + a * d = 2 * a * d
+
 end
+
+
+-- ⚠️ 名字别叫 `add_zero`：Mathlib 里已经有 `add_zero`（而且 `private` 也不能屏蔽
+-- 已存在的公开声明，照样报 `a non-private declaration ... has already been declared`）。
+-- 三种解法：起个新名 / 放进 namespace / 干脆用 `example`。
+namespace MyRing
+  variable {R : Type*} [Ring R]
+
+  theorem my_add_zero (a : R) : a + 0 = a := by
+    rw [add_comm, zero_add]
+
+  theorem add_zero (a : R) : a + 0 = a := by
+    rw [add_comm, zero_add]
+
+  -- 只在本文件内可见，用 private 的新名字
+  private theorem add_zero' (a : R) : a + 0 = a := by
+    rw [add_comm, zero_add]
+
+  example (a : R) : a + 0 = a := my_add_zero a
+  example (a : R) : a + 0 = a := add_zero a
+  example (a : R) : a + 0 = a := add_zero' a
+
+  theorem add_neg_cancel (a : R) : a + -a = 0 := by
+    rw [add_comm, neg_add_cancel]
+
+
+  theorem neg_add_cancel_left (a b : R) : -a + (a + b) = b := by
+    rw [← add_assoc, neg_add_cancel, zero_add]
+
+  theorem neg_add_cancel_right (a b : R) : a + b + -b = a := by
+    rw [add_assoc]
+    rw [add_comm b (-b)]
+    rw [neg_add_cancel]
+    rw [add_zero]
+
+-- 目标 `b = c`，把两边都还原成 `-a + (a + ·)` 的样子，再用 `h` 把 `a + b` 换成 `a + c`
+theorem add_left_cancel (a b c : R) (h : a + b = a + c) : b = c := by
+  rw [← neg_add_cancel_left a b]   -- 目标：-a + (a + b) = c
+  rw [← neg_add_cancel_left a c]   -- 目标：-a + (a + b) = -a + (a + c)
+  rw [h]                           -- 用 h 重写左边，两边相等，关闭
+
+-- 另一种收尾：直接给等式，不用 rw [h]
+theorem add_left_cancel' (a b c : R) (h : a + b = a + c) : b = c := by
+  rw [← neg_add_cancel_left a b, ← neg_add_cancel_left a c]
+  exact congrArg (fun x => -a + x) h
+
+theorem add_right_cancel (a b c : R) :  a + b = c + b → a = c := by
+  intro h
+  rw [← neg_add_cancel_right a b] -- 目标：a + b + -b = c
+  rw [← neg_add_cancel_right c b] -- 目标：a + b + -b = c + b + -b
+  rw [h] -- c + b + -b = c + b + -b 全等
+
+example (p q : Prop) : p → q → p := by
+  intro hp hq
+  exact hp
+
+
+theorem mul_zero (a : R) : a * 0 = 0 := by
+  have h : a * 0 + a * 0 = a * 0 + 0 := by
+    rw [← mul_add]
+    rw [add_zero]
+    rw [add_zero]
+  exact add_left_cancel (a * 0) (a * 0) 0 h
+
+end MyRing

@@ -50,4 +50,24 @@ example : (a + b) * (a + b) = a * a + 2 * (a * b) + b * b := by
   -- trace_state
   rw [← two_mul] -- 最后一步当然不用看了
 
+
+example : (a + b) * (a + b) = a * a + 2 * (a * b) + b * b :=
+  calc
+    _ = (a + b) * a + (a + b) * b := by rw [mul_add]
+    _ = a * a + b * a + (a + b) * b := by rw [add_mul]
+    _ = a * a + b * a + (a * b + b * b) := by rw [add_mul]
+    _ = a * a + b * a + a * b + b * b := by rw [← add_assoc]
+    _ = a * a + 2 * (a * b) + b * b := by rw [add_assoc (a * a), mul_comm b a, ← two_mul]
+
+
+example : (a + b) * (a - b) = a ^ 2 - b ^ 2 :=
+  calc
+    _ = (a + b) * a - (a + b) * b := by rw [mul_sub]
+    _ = a * a + b * a - (a + b) * b := by rw [add_mul]
+    _ = a * a + b * a - (a * b + b * b) := by rw [add_mul]
+    -- a - (b + c) → a - b - c（注意 sub_add 的方向是反的：a - b + c = a - (b - c)）
+    _ = a * a + b * a - a * b - b * b := by rw [sub_add_eq_sub_sub]
+    -- b * a = a * b，于是 (a*a + a*b) - a*b 消掉
+    _ = a * a - b * b := by rw [mul_comm b a, add_sub_cancel_right]
+    _ = a ^ 2 - b ^ 2 := by rw [sq, sq]
 end

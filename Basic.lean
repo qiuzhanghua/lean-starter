@@ -82,3 +82,43 @@ example (a b c: ℝ) : a ^ 3 + b ^ 3 + c ^ 3 - 3 * a * b * c = (a + b + c) * (a^
   ring
 
 end
+
+
+section
+variable (R: Type*) [CommRing R]
+variable (a b c d : R)
+
+#check (add_assoc : ∀ a b c : R, a + b + c = a + (b + c))
+#check (add_comm : ∀ a b : R, a + b = b + a)
+#check (zero_add : ∀ a : R, 0 + a = a)
+#check (neg_add_cancel : ∀ a : R, -a + a = 0)
+#check (mul_assoc : ∀ a b c : R, a * b * c = a * (b * c))
+#check (mul_one : ∀ a : R, a * 1 = a)
+
+example : (a + b) * (c + d) = a * c + a * d + b * c + b * d := by ring
+
+-- 代入 + 交换：`c = d*a + b`，`b = a*d`
+-- 目标 `c = 2 * a * d` 里的 `2 * a * d` 是左结合 `(2 * a) * d`，最后一步别漏
+example (hyp : c = d * a + b) (hyp' : b = a * d) : c = 2 * a * d := by
+  rw [hyp]           -- c → d * a + b
+  rw [hyp']          -- b → a * d
+  rw [mul_comm d a]  -- d * a → a * d
+  rw [← two_mul]     -- a * d + a * d → 2 * (a * d)
+  rw [← mul_assoc]   -- 2 * (a * d) → 2 * a * d
+
+-- 等价的一行写法（`rw` 可以一次给多个引理）
+example (hyp : c = d * a + b) (hyp' : b = a * d) : c = 2 * a * d := by
+  rw [hyp, hyp', mul_comm d a, ← two_mul, ← mul_assoc]
+
+example (hyp : c = d * a + b) (hyp' : b = a * d) : c = 2 * a * d := by
+  calc
+    _ = d * a + b := by rw [hyp]
+    _ = d * a + a * d := by rw [hyp']
+    _ = a * d + a * d := by rw [mul_comm d a]
+    _ = 2 * (a * d) := by rw [← two_mul]
+    _ = 2 * a * d := by rw [← mul_assoc]
+
+example (hyp : c = d * a + b) (hyp' : b = a * d) : c = 2 * a * d := by
+  rw [hyp, hyp']
+  ring_nf -- 目标变成 d * a + a * d = 2 * a * d
+end

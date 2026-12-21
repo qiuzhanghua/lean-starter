@@ -73,4 +73,12 @@ example : (a + b) * (a - b) = a ^ 2 - b ^ 2 :=
 
 example : (a + b) * (a - b) = a ^ 2 - b ^ 2 := by ring
 
+example :  a ^ 2 - b ^ 2 = (a + b) * (a - b) := by ring
+
+example (a b c: ℝ) : (a + b + c) * (a^2 + b^2 + c^2 -a * b - b * c - c * a) = a ^ 3 + b ^ 3 + c ^ 3 - 3 * a * b * c := by
+  ring
+
+example (a b c: ℝ) : a ^ 3 + b ^ 3 + c ^ 3 - 3 * a * b * c = (a + b + c) * (a^2 + b^2 + c^2 -a * b - b * c - c * a)  := by
+  ring
+
 end

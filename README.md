@@ -35,7 +35,7 @@ lake build PreCheck        # 只构建某个目标
 默认目标在 `lakefile.toml` 里声明：
 
 ```toml
-defaultTargets = ["PreCheck", "Learn"]
+defaultTargets = ["PreCheck", "Learn", "Isosceles", "Basic"]
 ```
 
 也可以把当前工程留在 `src/lean-starter` 目录里，用 elan 自带的 lake 直接跑。
@@ -45,14 +45,16 @@ defaultTargets = ["PreCheck", "Learn"]
 | 文件 | 作用 |
 | --- | --- |
 | `PreCheck.lean` | 连通性自检。同时 `import Mathlib` 和 `import Cslib`，只要它编译通过，就说明两个库的 olean 都能被找到、被正确解析。 |
-| `Learn.lean` | 学习用骨架。Mathlib 小练习 + 用 Cslib 定义一个「累加自动机」`Cslib.Automata.DA ℕ ℕ`，并证明两条关于 `run` 的归纳引理。可以随意改动。 |
-| `lakefile.toml` | 包定义：包名、默认目标、路径依赖、两个 `lean_lib`。 |
+| `Learn.lean` | 学习用骨架。Mathlib 小练习 + 用 Cslib 定义一个「累加自动机」`Cslib.Automata.DA ℕ ℕ`，并证明两条关于 `run` 的归纳引理；后半部分接着走一遍 Lean 基础语法：高阶函数、`if`、模式匹配、递归与尾递归、`namespace`、`opaque` 与隐式参数推断。可以随意改动。 |
+| `Basic.lean` | 环上的等式推演练习。从 `ℝ` 上的 `(a+b)(a+b)`、平方差、立方和，到任意 `CommRing` / `Ring` 里的代入消元、消去律、`mul_zero`，演示 `rw` / `calc` / `ring` / `ring_nf` 几种写法。 |
+| `Isosceles.lean` | 完整一点的实战例子：用 `EuclideanGeometry` 证明等腰三角形「三线合一」——中线⟹高、中线⟹角平分线，以及两个逆命题，最后打包成 `isosceles_three_lines`。 |
+| `lakefile.toml` | 包定义：包名、默认目标、路径依赖、四个 `lean_lib`。 |
 | `lake-manifest.json` | 依赖锁文件，由 Lake 生成/维护。 |
 | `lean-toolchain` | 固定 Lean 版本。 |
 
 ## 模块风格约定
 
-本工程的两个文件都按 Mathlib / Cslib 的 **module system** 风格书写：
+本工程的所有 `.lean` 文件都按 Mathlib / Cslib 的 **module system** 风格书写：
 
 ```lean
 module
@@ -65,7 +67,8 @@ public import Cslib
 
 * 文件第一行必须是 `module`；
 * 导入写成 `public import`，这样下游 `import` 本文件时才能看到这些名字；
-* 定义和定理放在 `@[expose] public section` 里，否则对下游不可见。
+* 定义和定理放在 `@[expose] public section` 里，否则对下游不可见；
+  section 要一路开到文件末尾（`end` 放在最后一行），中途 `end` 会让后面的声明变成私有的。
 
 ## 加新文件
 

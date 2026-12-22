@@ -2,6 +2,8 @@ module
 
 public import Mathlib
 
+@[expose] public section
+
 example (a b c : ℝ): a * b * c = b * (a * c) := by
 -- rewrite(等量替换) a * b to(为) b * a
 --  rw [mul_comm a b]
@@ -188,3 +190,5 @@ theorem mul_zero (a : R) : a * 0 = 0 := by
   exact add_left_cancel (a * 0) (a * 0) 0 h
 
 end MyRing
+
+end

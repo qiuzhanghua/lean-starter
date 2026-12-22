@@ -214,7 +214,6 @@ def sub(n : ℤ)(m : ℤ) : ℤ := n - m
 
 def sum_of_power(power: Nat → Nat)(n : Nat)(m : Nat) : Nat :=
   power n + power m
-end
 -- (Nat → Nat) → Nat → Nat → Nat
 
 #check sum_of_power
@@ -307,3 +306,5 @@ namespace Foo
 end Foo
 
 #eval Foo.bar 10  -- 10
+
+end

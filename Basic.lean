@@ -189,6 +189,40 @@ theorem mul_zero (a : R) : a * 0 = 0 := by
     rw [add_zero]
   exact add_left_cancel (a * 0) (a * 0) 0 h
 
+theorem zero_mul (a : R) : 0 * a = 0 := by
+  have h : 0 * a + 0 * a = 0 * a + 0 := by
+    rw [← add_mul]
+    rw [zero_add]
+    rw [add_zero]
+  exact add_left_cancel (0 * a) (0 * a) 0 h
+
+theorem neg_eq_of_add_eq_zero {a b: R} (h: a + b = 0) : -a = b := by
+  have h' : a + -a = a + b := by
+    rw [add_neg_cancel, h]
+  exact add_left_cancel a (-a) b h'
+
+theorem eq_neg_of_add_eq_zero {a b: R} (h: a + b = 0) : a = -b := by
+  have h' : a + b = -b + b := by
+    rw [h, neg_add_cancel]
+  exact add_right_cancel a b (-b) h'
+
+theorem neg_zero : (-0 : R) = 0 := by
+  exact neg_eq_of_add_eq_zero (by rw [add_zero])
+
+example : (-0 : R) = 0 := by
+  exact neg_eq_of_add_eq_zero (a := 0) (b := 0) (by rw [add_zero])
+
+example : (-0 : R) = 0 := by
+  -- apply neg_eq_of_add_eq_zero
+  apply @neg_eq_of_add_eq_zero R _ 0 0 -- _ 是 [Ring R] 实例，交给 Lean 推断；
+  -- apply neg_eq_of_add_eq_zero (a := 0) (b := 0)
+  rw [add_zero]
+
+example (a b : ℝ) : a - b = a + -b := rfl
+-- reflexivity
+example (a b : ℝ) : a + -b = a - b := by rfl
+
+
 end MyRing
 
 end

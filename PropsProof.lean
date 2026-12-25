@@ -132,4 +132,32 @@ example (p : Prop) : ¬ p → p → False :=
 -- `fun hp => hp` 的类型是 `p → p`，对不上。
 example (p q : Prop) : p → q → p := fun hp _ => hp
 
+-- 用具体命题看最直观：只要 `2 + 2 = 4` 成立，
+-- 不管 `1 = 2` 成立与否，`2 + 2 = 4` 都成立——因为我根本没用到第二个前提。
+example : (2 + 2 = 4) → (1 = 2) → (2 + 2 = 4) :=
+  fun h _ => h
+
+-- 反过来不行：`p → q → r` 交不出 `r`，因为手里只有 `p` 的证明。
+-- 而 `p → q → q`、`q → p → q` 都可以（取第一个、扔第二个）。
+
+-- 「不管给我什么 β，我永远返回 a」是现成的函数 `Function.const`
+#check Function.const
+-- Function.const {α : Sort u} (β : Sort v) (a : α) : β → α
+example (p q : Prop) (hp : p) : q → p := Function.const q hp
+
+-- `by` 模式下同样一件事：引入一个用不到的前提，直接交出原来的证明
+example (p q : Prop) (hp : p) : q → p := by
+  intro _
+  exact hp
+
+-- 和上面的 `modus_ponens` 对照：两行类型都是三个箭头串起来，但含义完全不同。
+--   modus_ponens : (p → q) → p → q   第一个参数是函数，必须被调用（`h hp`，两个都用）
+--   这里         : p → q → p         两个参数都是命题，第二个必须被忽略（`hp`，扔一个）
+-- 名字上的差别：肯定前件的第一个位置是函数类型 `p → q`，弱化的第一个位置只是命题 `p`。
+
+-- 名字的来历（命题逻辑）：
+--   弱化 weakening：`p → q → p`——结论不需要的前提，允许你多带一个；
+--   重复 contraction：`(p → p → q) → p → q`——同一个前提给两次，用一次就够。
+-- 实际用处：手里已有的 `hp : p`，可以在任何「多了一个无关前提」的语境里直接拿来用。
+
 end

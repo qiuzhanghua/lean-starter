@@ -35,7 +35,7 @@ lake build PreCheck        # 只构建某个目标
 默认目标在 `lakefile.toml` 里声明：
 
 ```toml
-defaultTargets = ["PreCheck", "Learn", "Isosceles", "Basic"]
+defaultTargets = ["PreCheck", "Learn", "Isosceles", "Basic", "DependentType", "PropsProof"]
 ```
 
 也可以把当前工程留在 `src/lean-starter` 目录里，用 elan 自带的 lake 直接跑。
@@ -48,7 +48,9 @@ defaultTargets = ["PreCheck", "Learn", "Isosceles", "Basic"]
 | `Learn.lean` | 学习用骨架。Mathlib 小练习 + 用 Cslib 定义一个「累加自动机」`Cslib.Automata.DA ℕ ℕ`，并证明两条关于 `run` 的归纳引理；后半部分接着走一遍 Lean 基础语法：高阶函数、`if`、模式匹配、递归与尾递归、`namespace`、`opaque` 与隐式参数推断。可以随意改动。 |
 | `Basic.lean` | 环上的等式推演练习。从 `ℝ` 上的 `(a+b)(a+b)`、平方差、立方和，到任意 `CommRing` / `Ring` 里的代入消元、消去律、`mul_zero`，演示 `rw` / `calc` / `ring` / `ring_nf` 几种写法。 |
 | `Isosceles.lean` | 完整一点的实战例子：用 `EuclideanGeometry` 证明等腰三角形「三线合一」——中线⟹高、中线⟹角平分线，以及两个逆命题，最后打包成 `isosceles_three_lines`。 |
-| `lakefile.toml` | 包定义：包名、默认目标、路径依赖、四个 `lean_lib`。 |
+| `DependentType.lean` | 依赖类型入门：`compose` / `doTwice` 这类多态函数的类型、`#check` 与隐式参数的推断，`List.nil` / `List.cons` / `List.map` 与自定义的 `cons`。 |
+| `PropsProof.lean` | 命题即类型（Curry–Howard）练习：蕴含 `→` 与函数应用、肯定前件、`∧` / `∨` 的交换与 `And` / `Or` / `Not` 的构造子和消去子、`¬ p` 即 `p → False`、以及弱化 `p → q → p`。 |
+| `lakefile.toml` | 包定义：包名、默认目标、路径依赖、六个 `lean_lib`。 |
 | `lake-manifest.json` | 依赖锁文件，由 Lake 生成/维护。 |
 | `lean-toolchain` | 固定 Lean 版本。 |
 

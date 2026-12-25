@@ -1,0 +1,135 @@
+module
+
+public import Mathlib
+
+@[expose] public section
+
+#check And
+#check Or
+#check Not
+
+-- 没有名为 `Implies` 的常量：蕴含就是函数类型 `→`，`P → Q` 就是 `Implies P Q`。
+#check (· → ·)
+#check fun (P Q : Prop) => P → Q
+
+-- 也没有 `Proof` 类型：`P : Prop` 本身就是类型，`h : P` 即 `h` 是 `P` 的证明。
+-- 证明无关性：同一命题的任意两个证明在定义上相等。
+#check fun (P : Prop) => P
+#check proof_irrel_heq
+
+-- 蕴含写成函数类型，证明就是函数应用，所以肯定前件不需要 `axiom`：
+theorem modus_ponens (p q : Prop) : (p → q) → p → q :=
+  fun h hp => h hp
+
+-- 也可以把参数直接写进签名里，读起来更像「若 p→q 且 p，则 q」
+theorem modus_ponens' (p q : Prop) (h : p → q) (hp : p) : q := h hp
+
+#check @modus_ponens
+#check @modus_ponens'
+
+/-! ## 合取 `∧` 与析取 `∨` 的交换 -/
+
+-- 两个例子都把假设直接写进签名里，所以证明体不用再写 `fun h => …`。
+-- 整个 `example` 的类型就是
+--   (p q : Prop) → (h : p ∧ q) → q ∧ p
+-- 即「给定任意两个命题和 `p ∧ q` 的证明，证明 `q ∧ p`」。
+
+/-
+`And` 是一个结构体，`a ∧ b` 的证明就是「`a` 的一个证明 + `b` 的一个证明」：
+
+    structure And (a b : Prop) : Prop
+    fields:
+      And.left  : a      -- 投影：h.1 / h.left
+      And.right : b      -- 投影：h.2 / h.right
+    constructor:
+      And.intro {a b : Prop} (left : a) (right : b) : a ∧ b
+
+于是证明 `q ∧ p` 只要按 **`q` 在前、`p` 在后** 的顺序把两个分量摆好：
+
+* `h.1`（即 `And.left h`）= `p` 的证明      -- 字段 `left` 在前
+* `h.2`（即 `And.right h`）= `q` 的证明     -- 字段 `right` 在后
+
+`⟨x, y⟩` 是**匿名构造子记号**：按期望类型找出结构体的构造子，这里展开成
+`And.intro h.2 h.1`。它要求期望类型已知（这里由返回类型 `q ∧ p` 给出），
+否则报 `Invalid ⟨...⟩ notation: The expected type of this term could not be determined`。
+-/
+example (p q : Prop) (h : p ∧ q) : q ∧ p :=
+  ⟨h.2, h.1⟩
+
+-- 几种等价写法：
+--   example (p q : Prop) (h : p ∧ q) : q ∧ p := And.intro (And.right h) (And.left h)
+--   example (p q : Prop) (h : p ∧ q) : q ∧ p := by exact ⟨h.right, h.left⟩
+-- 注意别写成 `fun h => ⟨h.2, h.1⟩`：签名里已经有 `h`，再写 `fun h => …` 会遮蔽它，
+-- 新的 `h` 类型未定，`⟨…⟩` 推断不出期望类型。
+
+/-
+`Or` 是归纳类型，`a ∨ b` 的证明只有两个来源：
+
+    inductive Or : Prop → Prop → Prop
+    constructors:
+      Or.inl : ∀ {a b : Prop}, a → a ∨ b     -- 走左边：从 `a` 的证明得到 `a ∨ b`
+      Or.inr : ∀ {a b : Prop}, b → a ∨ b     -- 走右边：从 `b` 的证明得到 `a ∨ b`
+(
+ inl = in left = left injection
+ inr = in right = right injection
+)
+
+消去（分情况讨论）用 `Or.elim`：
+
+    @Or.elim : ∀ {a b c : Prop}, a ∨ b → (a → c) → (b → c) → c
+
+意思是：给定 `a ∨ b` 的证明，和两个分支函数 `a → c`、`b → c`，就能得到 `c`。
+
+`h.elim` 是**点号记法**，等价于把 `h` 塞进第一个显式参数：`h.elim f g` = `Or.elim h f g`。
+于是 `h.elim Or.inr Or.inl` 展开为
+
+    @Or.elim p q (Or q p) h (@Or.inr q p) (@Or.inl q p)
+
+* `h : p ∨ q` 给出 `a := p`、`b := q`，返回类型 `c` 由目标确定为 `q ∨ p`；
+* 分支一 `p → q ∨ p` 正是 `Or.inr`（把 `p` 放在 `q ∨ p` 的右边）；
+* 分支二 `q → q ∨ p` 正是 `Or.inl`（把 `q` 放在 `q ∨ p` 的左边）。
+
+一句话：`∨` 的证明要么来自左边要么来自右边，两个分支互换，`⊢ q ∨ p` 就证好了。
+-/
+example (p q : Prop) (h : p ∨ q) : q ∨ p :=
+  h.elim Or.inr Or.inl
+
+-- 几种等价写法：
+--   example (p q : Prop) (h : p ∨ q) : q ∨ p := Or.elim h Or.inr Or.inl
+--   example (p q : Prop) (h : p ∨ q) : q ∨ p := by
+--     cases h with
+--     | inl hp => exact Or.inr hp
+--     | inr hq => exact Or.inl hq
+--   example (p q : Prop) (h : p ∨ q) : q ∨ p :=
+--     match h with
+--     | Or.inl hp => Or.inr hp
+--     | Or.inr hq => Or.inl hq
+-- 另注：`Or.inl` / `Or.inr` 的类型参数是隐式的，单独拿出来类型还不完整（`?m → ?m ∨ ?m`），
+-- 要靠期望类型才定得下来。
+
+-- 也可直接用 Mathlib 里的现成结论
+#check @And.comm
+#check @Or.comm
+#check @not_imp_not
+
+-- 否定即「推出假」：`¬ p` 就是 `p → False`
+example (p : Prop) : ¬ p → p → False :=
+  fun h hp => h hp
+
+/-! ## 弱化：`p → q → p` -/
+
+-- `p → q → p`（箭头右结合，即 `p → (q → p)`）：
+-- 给一个 `p` 的证明，再给一个 `q` 的证明，返回前者。证明就是「取第一个、丢掉第二个」。
+--
+-- `fun hp _ => hp` 里 `_` 是占位符，表示这个参数故意不用；
+-- 写成 `fun hp hq => hp` 也能过，但 Lean 会报 unused variable `hq` 的 warning。
+--
+-- 等价写法：
+--   example (p q : Prop) : p → q → p := fun hp _ => hp
+--   example (p q : Prop) : p → q → p := fun (hp : p) (_hq : q) => hp
+--   example (p q : Prop) (hp : p) (_hq : q) : p := hp
+-- 注意 lambda 的 binder 不能省：类型 `p → q → p` 固定了两个参数，
+-- `fun hp => hp` 的类型是 `p → p`，对不上。
+example (p q : Prop) : p → q → p := fun hp _ => hp
+
+end

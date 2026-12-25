@@ -1,5 +1,5 @@
 name = "lean-starter"
-defaultTargets = ["PreCheck", "Learn", "Isosceles", "Basic" ,"DependentType"]
+defaultTargets = ["PreCheck", "Learn", "Isosceles", "Basic", "DependentType", "PropsProof"]
 
 [[require]]
 name = "mathlib"
@@ -25,3 +25,7 @@ name = "Basic"
 
 [[lean_lib]]
 name = "DependentType"
+
+[[lean_lib]]
+name = "PropsProof"
+

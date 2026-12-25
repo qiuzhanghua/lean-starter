@@ -166,4 +166,42 @@ theorem t1 (p q : Prop) : p → q → p := fun hp : p => fun _hq : q => hp
 #print t1
 #check t1
 
+/-! ## 逆否律：`(¬ q → ¬ p) → p → q` -/
+
+-- 目标：`(¬ q → ¬ p) → p → q`。
+-- 思路是反证：要证 `p → q`，先假设 `hp : p`，再反证 `q`——
+-- 假设 `hq : ¬ q`，用 `h` 推出 `¬ p`，与 `hp` 矛盾。这就是逆否律。
+--
+-- 注意：这个方向要经典逻辑（`by_contra` / `em`），直觉主义里证不出来；
+-- 反方向 `(p → q) → ¬ q → ¬ p` 直觉主义可证。
+
+-- 1) `by_contra`：把目标 `q` 换成 `False`，同时拿到 `¬ q`
+theorem contrapos (p q : Prop) : (¬ q → ¬ p) → p → q := by
+  intro h hp
+  by_contra hq      -- 目标变成 False，hq : ¬ q
+  exact h hq hp     -- h hq : ¬ p，用它打 hp
+#print contrapos
+
+-- 2) 项写法：`Classical.byContradiction : (¬ a → False) → a`
+example (p q : Prop) : (¬ q → ¬ p) → p → q :=
+  fun h hp => Classical.byContradiction (fun hq => h hq hp)
+
+-- 3) 用现成的 `not_imp_not : ¬ a → ¬ b ↔ b → a`（取 a := q、b := p）
+example (p q : Prop) (h : ¬ q → ¬ p) : p → q := not_imp_not.mp h
+
+-- 4) 用排中律 `em q : q ∨ ¬ q` 分情况，最贴近自然语言：
+--    要么 q 成立；要么 q 不成立，则 h 迫使 ¬ p 成立，和 hp 矛盾。
+example (p q : Prop) (h : ¬ q → ¬ p) (hp : p) : q := by
+  cases em q with
+  | inl hq => exact hq
+  | inr hnq => exact absurd hp (h hnq)
+
+-- 反方向是直觉主义可证的：把 `¬ q` 当成函数 `q → False`，一路传下去
+example (p q : Prop) : (p → q) → ¬ q → ¬ p :=
+  fun h hq hp => hq (h hp)
+
+-- 直觉主义里只能得到双重否定版本
+example (p q : Prop) : (¬ q → ¬ p) → ¬ ¬ (p → q) :=
+  fun h hnn => hnn (contrapos p q h)
+
 end

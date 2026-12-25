@@ -160,4 +160,10 @@ example (p q : Prop) (hp : p) : q → p := by
 --   重复 contraction：`(p → p → q) → p → q`——同一个前提给两次，用一次就够。
 -- 实际用处：手里已有的 `hp : p`，可以在任何「多了一个无关前提」的语境里直接拿来用。
 
+
+-- 定理版：定理名 `t1`，后面用 `#print` 看它的类型和证明项。
+theorem t1 (p q : Prop) : p → q → p := fun hp : p => fun _hq : q => hp
+#print t1
+#check t1
+
 end

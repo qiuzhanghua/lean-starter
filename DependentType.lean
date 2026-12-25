@@ -18,4 +18,13 @@ def doTwice (α : Type) (h : α → α) (x : α) : α := h (h x)
 
 example : doTwice Nat (fun n => n + 1) 3 = 5 := rfl
 
+#check List.nil
+#check List.cons
+#check List.map
+
+
+def cons (α : Type) (a : α) (as : List α) : List α := List.cons a as
+#check cons
+#check cons Nat
+
 end

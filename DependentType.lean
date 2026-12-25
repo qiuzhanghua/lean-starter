@@ -10,7 +10,8 @@ def compose (α β γ : Type) (g: β → γ) (f: α → β) (x : α) : γ := g (
 #check compose
 
 
-def toTwice(α : Type) (h: α -> α) (x: α) : α := h (h x)
+-- 用 `compose` 定义：`h` 和 `h` 复合，再作用到 `x` 上
+def toTwice (α : Type) (h : α → α) (x : α) : α := compose α α α h h x
 
 #check toTwice
 

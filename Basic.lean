@@ -225,4 +225,57 @@ example (a b : ℝ) : a + -b = a - b := by rfl
 
 end MyRing
 
+
+/-! ## `Nat.sub 5 : ℕ → ℕ` —— 部分应用得到的函数
+
+`Nat.sub : ℕ → ℕ → ℕ` 有两个参数，`Nat.sub 5` 把它部分应用到**第一个**参数上，
+得到只差一个参数的函数 `fun x => 5 - x`。
+注意方向：`Nat.sub 5 x = 5 - x`（5 是被减数），不是 `x - 5`。
+`ℕ` 上的减法是**截断减法**：`5 - 7 = 0`。
+-/
+
+#check @Nat.sub       -- Nat.sub : ℕ → ℕ → ℕ
+-- #print Nat.sub 会显示它是 brecOn 形式，源码是
+--   | a, 0      => a
+--   | a, succ b => pred (Nat.sub a b)   （递归在第二个参数上）
+#check Nat.sub 5      -- Nat.sub 5 : ℕ → ℕ
+#eval Nat.sub 5 3     -- 2
+#eval Nat.sub 5 7     -- 0   （截断）
+#eval Nat.sub 5 0     -- 5
+
+/-- 定义 `5 - x` 这个函数的四种写法，定义上完全相等。 -/
+-- A. lambda 显式写
+def fA : ℕ → ℕ := fun x => 5 - x
+-- B. 参数化写法（Lean 的语法糖，等价于 A）
+def fB (x : ℕ) : ℕ := 5 - x
+-- C. 直接把部分应用的结果当函数
+def fC : ℕ → ℕ := Nat.sub 5
+-- D. 不写类型，交给 Lean 推断
+def fD := Nat.sub 5
+
+#check fA   -- fA : ℕ → ℕ
+#check fB   -- fB (x : ℕ) : ℕ
+#check fC   -- fC : ℕ → ℕ
+#check fD   -- fD : ℕ → ℕ
+#eval fA 3  -- 2
+#eval fB 3  -- 2
+#eval fC 3  -- 2
+#eval fD 3  -- 2
+example : (fun x : ℕ => 5 - x) = Nat.sub 5 := rfl
+example : fA = fC := rfl
+
+-- 占位符写法（更短）
+#check (5 - ·)         -- fun x => 5 - x : ℕ → ℕ
+#eval (5 - ·) 3        -- 2
+#eval (· - 5) 3        -- 0
+
+-- 想要 `x - 5`（x 是被减数）：部分应用做不到（只能固定靠前的参数），
+-- 要写 lambda，或者用 flip 调换参数顺序
+def g : ℕ → ℕ := fun x => x - 5
+#eval g 7              -- 2
+def h : ℕ → ℕ := flip Nat.sub 5
+#check h               -- h : ℕ → ℕ
+#eval h 7              -- 2
+
+
 end
